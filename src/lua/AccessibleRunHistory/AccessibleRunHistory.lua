@@ -191,7 +191,7 @@ local function GetRunWeapon(run)
 
     for _, weaponName in ipairs(WeaponSets.HeroMeleeWeapons) do
         if run.WeaponsCache[weaponName] then
-            return WeaponDisplayNames[weaponName] or weaponName
+            return (_G.WeaponDisplayNames and _G.WeaponDisplayNames[weaponName]) or WeaponDisplayNames[weaponName] or weaponName
         end
     end
     return nil
@@ -206,9 +206,10 @@ local function GetRunAspect(run)
     for traitName, count in pairs(run.TraitCache) do
         local traitData = TraitData and TraitData[traitName]
         if traitData and traitData.IsWeaponEnchantment then
-            -- Try hardcoded name
-            if AspectDisplayNames[traitName] then
-                return AspectDisplayNames[traitName]
+            -- Try hardcoded name (prefer the translated global from AccessibleTraitTray)
+            local aspectName = (_G.AspectDisplayNames and _G.AspectDisplayNames[traitName]) or AspectDisplayNames[traitName]
+            if aspectName then
+                return aspectName
             end
             -- Try GetDisplayName
             local resolved = SafeGetDisplayName(traitName)

@@ -158,7 +158,7 @@ local function BuildAspectSpeech(weaponName, itemIndex)
     local aspectName = ""
     local traitName = itemData.TraitName or itemData.RequiredInvestmentTraitName
     if traitName then
-        aspectName = AspectDisplayNames[traitName] or SafeGetDisplayName(traitName) or traitName
+        aspectName = (_G.AspectDisplayNames and _G.AspectDisplayNames[traitName]) or AspectDisplayNames[traitName] or SafeGetDisplayName(traitName) or traitName
     end
 
     -- Check if locked (not yet revealed)
@@ -309,7 +309,7 @@ OnMouseOver{ "WeaponLevelUpArrowRight WeaponUnlockRight",
 
         local isUnlocked = IsWeaponUpgradeUnlocked and IsWeaponUpgradeUnlocked(weaponName, itemIndex)
         local traitName = WeaponUpgradeData[weaponName][itemIndex].TraitName or WeaponUpgradeData[weaponName][itemIndex].RequiredInvestmentTraitName
-        local aspectName = (traitName and AspectDisplayNames[traitName]) or string.format(UIStrings.AspectFmt, itemIndex)
+        local aspectName = (traitName and ((_G.AspectDisplayNames and _G.AspectDisplayNames[traitName]) or AspectDisplayNames[traitName])) or string.format(UIStrings.AspectFmt, itemIndex)
         local cost = GetNextWeaponUpgradeKeyCost and GetNextWeaponUpgradeKeyCost(weaponName, itemIndex) or 0
         local canAfford = HasResource and HasResource("SuperLockKeys", cost)
 
@@ -337,7 +337,7 @@ ModUtil.WrapBaseFunction("ShowWeaponUpgradeScreen", function(baseFunc, args)
     _currentUpgradeWeapon = weaponName
 
     if AccessibilityEnabled and AccessibilityEnabled() then
-        local displayName = WeaponDisplayNames[weaponName] or weaponName
+        local displayName = (_G.WeaponDisplayNames and _G.WeaponDisplayNames[weaponName]) or WeaponDisplayNames[weaponName] or weaponName
         local titanBlood = 0
         if GameState and GameState.Resources and GameState.Resources.SuperLockKeys then
             titanBlood = GameState.Resources.SuperLockKeys
@@ -388,7 +388,7 @@ ModUtil.WrapBaseFunction("HandleWeaponUpgradeSelection", function(baseFunc, scre
     local nowEquipped = GetEquippedWeaponTraitIndex and GetEquippedWeaponTraitIndex(weaponName)
     if nowEquipped ~= prevEquipped and nowEquipped == itemIndex then
         local traitName = WeaponUpgradeData[weaponName][itemIndex].TraitName or WeaponUpgradeData[weaponName][itemIndex].RequiredInvestmentTraitName
-        local aspectName = (traitName and AspectDisplayNames[traitName]) or string.format(UIStrings.AspectFmt, itemIndex)
+        local aspectName = (traitName and ((_G.AspectDisplayNames and _G.AspectDisplayNames[traitName]) or AspectDisplayNames[traitName])) or string.format(UIStrings.AspectFmt, itemIndex)
         TolkSilence()
         TolkSpeak(string.format(UIStrings.EquippedFmt, aspectName))
     end

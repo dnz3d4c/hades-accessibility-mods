@@ -240,7 +240,7 @@ ModUtil.WrapBaseFunction("ShowRunClearScreen", function(baseFunc)
         for _, weaponName in ipairs(WeaponSets.HeroMeleeWeapons) do
             local isCurrentWeapon = CurrentRun and CurrentRun.Hero and CurrentRun.Hero.Weapons and CurrentRun.Hero.Weapons[weaponName]
             if isCurrentWeapon then
-                local displayName = WeaponDisplayNames[weaponName] or weaponName
+                local displayName = (_G.WeaponDisplayNames and _G.WeaponDisplayNames[weaponName]) or WeaponDisplayNames[weaponName] or weaponName
                 local clears = 0
                 if GetNumRunsClearedWithWeapon then
                     local ok, c = pcall(GetNumRunsClearedWithWeapon, weaponName)

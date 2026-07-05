@@ -537,7 +537,7 @@ local MetaUpgradeDescriptions = {
 
 -- Get description text for a Mirror/Pact upgrade at a given level
 local function GetMetaUpgradeDescription(upgradeName, level)
-    local desc = MetaUpgradeDescriptions[upgradeName]
+    local desc = (_G.MetaUpgradeDescriptions and _G.MetaUpgradeDescriptions[upgradeName]) or MetaUpgradeDescriptions[upgradeName]
     if not desc then return nil end
 
     local ok, result = pcall(function()
@@ -662,9 +662,11 @@ local function ResolveTraitName(traitName)
     if AspectDisplayNames[traitName] then
         return AspectDisplayNames[traitName]
     end
-    -- Check keepsakes
-    if KeepsakeDisplayNames[traitName] then
-        return KeepsakeDisplayNames[traitName]
+    -- Check keepsakes (prefer the translated global from AccessibleNotifications;
+    -- the local table keeps keepsake-only keys the global lacks)
+    local keepsakeName = (_G.KeepsakeDisplayNames and _G.KeepsakeDisplayNames[traitName]) or KeepsakeDisplayNames[traitName]
+    if keepsakeName then
+        return keepsakeName
     end
     -- Check Well of Charon items (global from AccessibleWell)
     if WellItemNames and WellItemNames[traitName] then
@@ -1085,7 +1087,7 @@ ModUtil.WrapBaseFunction("MouseOverMetaIconTray", function(baseFunc, button)
     local upgradeName = button._accessUpgradeName
     if not upgradeName then return end
 
-    local displayName = MetaUpgradeDisplayNames[upgradeName] or SafeGetDisplayName(upgradeName) or upgradeName
+    local displayName = (_G.MetaUpgradeDisplayNames and _G.MetaUpgradeDisplayNames[upgradeName]) or MetaUpgradeDisplayNames[upgradeName] or SafeGetDisplayName(upgradeName) or upgradeName
 
     -- Get level
     local level = 0

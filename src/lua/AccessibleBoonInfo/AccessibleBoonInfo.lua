@@ -165,7 +165,9 @@ OnMouseOver{ "BoonInfoButton",
 ModUtil.WrapBaseFunction("ShowBoonInfoScreen", function(baseFunc, lootName)
     _Log("[SCREEN-OPEN] Boon Info (ShowBoonInfoScreen) loot=" .. tostring(lootName))
     if AccessibilityEnabled and AccessibilityEnabled() then
-        local godName = GodDisplayNames[lootName] or SafeGetDisplayName(lootName) or lootName
+        -- Prefer the translated global GodDisplayNames (AccessibleBoons); the local
+        -- table above is an English fallback the language overlay never reaches.
+        local godName = (_G.GodDisplayNames and _G.GodDisplayNames[lootName]) or GodDisplayNames[lootName] or SafeGetDisplayName(lootName) or lootName
         TolkSilence()
         TolkSpeak(UIStrings.BoonInfo .. ", " .. godName .. ". " .. UIStrings.UpDownBrowse .. ".")
     end
