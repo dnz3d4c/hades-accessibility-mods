@@ -354,41 +354,13 @@ end
 function _ApplyLanguageData(langData)
     if not langData or type(langData) ~= "table" then return end
     _RestoreEnglish()
-    -- Capture a revert sentinel while overlaying: the first (table,key) whose
-    -- translated value actually differs from the English value it replaces.
-    -- Stored in a NON file-scope global so it survives the game's save-load
-    -- script re-execution (which resets _EnglishBackup/UIStrings at file scope).
-    -- The native poll compares this against the live table to detect a silent
-    -- revert. Language-agnostic: holds whatever language was loaded.
-    _LangSentinel = nil
     for tableName, entries in pairs(langData) do
         if _G[tableName] and type(_G[tableName]) == "table" and type(entries) == "table" then
             for k, v in pairs(entries) do
-                local old = _G[tableName][k]
                 _G[tableName][k] = v
-                if _LangSentinel == nil and v ~= old then
-                    _LangSentinel = { t = tableName, k = k, v = v }
-                end
             end
         end
     end
-end
-
--- Returns true if a non-English language overlay is currently in effect. The
--- game's save-load script re-execution can silently revert our overlaid tables
--- back to English WITHOUT a Lua state reset, so the native poll uses this to
--- detect that and re-apply. English needs no overlay, so it always reports
--- active. Compares the live value of the captured sentinel entry against the
--- translated value it was applied with: if they still match the overlay
--- survives; if the live value reverted to English they differ. Reports active
--- when no overlay has been applied yet, so the poll doesn't thrash.
-function _LanguageOverlayActive()
-    if _CurrentLanguage == nil or _CurrentLanguage == "en" then return true end
-    local s = _LangSentinel
-    if type(s) ~= "table" then return true end
-    local tbl = _G[s.t]
-    if type(tbl) ~= "table" then return true end
-    return tbl[s.k] == s.v
 end
 
 -- Default language
