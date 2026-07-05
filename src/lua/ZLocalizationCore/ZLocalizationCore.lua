@@ -384,6 +384,10 @@ for _, name in ipairs(_LocalizableTables) do
 end
 _SaveIgnore("_EnglishBackup")
 _SaveIgnore("_CurrentLanguage")
+-- SubtitleData (voice-line subtitle text, loaded whole from subtitles/<lang>.lua)
+-- is a separate global, not part of _LocalizableTables, so it needs the same
+-- save/load protection or a profile load reverts it to the saved English copy.
+_SaveIgnore("SubtitleData")
 
 -- Default language
 if not _CurrentLanguage then
