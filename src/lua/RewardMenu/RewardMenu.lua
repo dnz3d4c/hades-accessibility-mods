@@ -420,7 +420,7 @@ local NV = CurrentRun.CurrentRoom.ChallengeSwitch.ObjectId
 local copy = ShallowCopyTable(objects)
 	local switch = {
 	["ObjectId"] = CurrentRun.CurrentRoom.ChallengeSwitch.ObjectId,
-	["Name"] = "Infernal Trove (" .. (nameToPreviewName[CurrentRun.CurrentRoom.ChallengeSwitch.RewardType] or CurrentRun.CurrentRoom.ChallengeSwitch.RewardType) .. ")",
+	["Name"] = "Infernal Trove (" .. ((_G.WeaponDisplayNames and _G.WeaponDisplayNames[CurrentRun.CurrentRoom.ChallengeSwitch.RewardType]) or (_G.GodDisplayNames and _G.GodDisplayNames[CurrentRun.CurrentRoom.ChallengeSwitch.RewardType]) or nameToPreviewName[CurrentRun.CurrentRoom.ChallengeSwitch.RewardType] or CurrentRun.CurrentRoom.ChallengeSwitch.RewardType) .. ")",
 }
 if not ObjectAlreadyPresent(switch, copy) then
 table.insert(copy, switch)
@@ -521,7 +521,7 @@ end
 local copy = ShallowCopyTable(objects)
 local skelly = {
 ["ObjectId"] = NV[1],
-["Name"] = "Skelly",
+["Name"] = (_G.NPCDisplayNames and _G.NPCDisplayNames["NPC_Skelly_01"]) or "Skelly",
 }
 if not ObjectAlreadyPresent(skelly, copy) then
 copy = TableInsertAtBeginning(copy, skelly)
@@ -566,7 +566,9 @@ function AddNPCs(objects)
         if IsUseable({ Id = npcs[i].ObjectId }) then
             local npc = {
                 ["ObjectId"] = npcs[i].ObjectId,
-                ["Name"] = nameToPreviewName[npcs[i].Name] or npcs[i].Name,
+                -- Route the NPC key through the translated global name tables (same keys as the
+-- local nameToPreviewName); fall back to the local English table.
+["Name"] = (_G.NPCDisplayNames and _G.NPCDisplayNames[npcs[i].Name]) or (_G.GodDisplayNames and _G.GodDisplayNames[npcs[i].Name]) or nameToPreviewName[npcs[i].Name] or npcs[i].Name,
             }
             if npcs[i].Name == "NPC_Hades_01" and GetMapName({}) == "DeathArea" then --Hades in house
                 if ActiveEnemies[555686] then --Hades is in garden
