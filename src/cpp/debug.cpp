@@ -743,6 +743,26 @@ static bool TryReapplyLanguage(lua_State* L, int newIdx)
     }
 }
 
+// SEH-protected query of the Lua _LanguageOverlayActive() sentinel. Returns true
+// (assume active) when the function is missing or the call fails, so the poll
+// doesn't thrash re-applying on an indeterminate state.
+static bool IsOverlayActive(lua_State* L)
+{
+    int savedTop = lua.gettop(L);
+    __try {
+        lua.getglobal(L, "_LanguageOverlayActive");
+        int t = lua.type(L, -1);
+        if (t != LUA_TFUNCTION && t != LUA_TTABLE) { lua.settop(L, savedTop); return true; }
+        if (lua.pcallk(L, 0, 1, 0, 0, nullptr) != 0) { lua.settop(L, savedTop); return true; }
+        bool active = lua.toboolean(L, -1) != 0;
+        lua.settop(L, savedTop);
+        return active;
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        lua.settop(L, savedTop);
+        return true;
+    }
+}
+
 // Detect a live in-game language change (Settings > Language) and re-apply the
 // overlay + subtitle data. LoadLanguageState only runs at startup and on Lua
 // state reset, so switching language mid-session (which triggers no reset) would
@@ -760,7 +780,17 @@ void ReapplyLanguageIfChanged(lua_State* L)
     // FindLangIndex returns 0 both for "en" and for an unknown code; ignore an
     // unrecognized code so we don't wrongly snap to English.
     if (_stricmp(s_supportedLanguages[idx].code, detected.c_str()) != 0) return;
-    if (idx == s_currentLangIndex) return;   // no change
+
+    if (idx == s_currentLangIndex) {
+        // Same language we last applied — but the game's save-load script
+        // re-execution can silently revert the overlay to English without a Lua
+        // state reset. Re-apply (no subtitle reload — only the tables reverted).
+        if (strcmp(s_supportedLanguages[idx].code, "en") != 0 && !IsOverlayActive(L)) {
+            Log::Info("[LANGUAGE] Overlay reverted — re-applying %s", s_supportedLanguages[idx].code);
+            TryReapplyLanguage(L, idx);
+        }
+        return;
+    }
 
     // Only reload subtitles if the overlay actually applied (localization core
     // was ready). Otherwise leave all state untouched for the startup/reload path.

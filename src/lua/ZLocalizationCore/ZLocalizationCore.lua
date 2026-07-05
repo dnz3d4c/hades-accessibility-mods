@@ -363,6 +363,24 @@ function _ApplyLanguageData(langData)
     end
 end
 
+-- Returns true if a non-English language overlay is currently in effect.
+-- The game's save-load script re-execution can silently revert our overlaid
+-- tables back to their English values WITHOUT a Lua state reset, so the native
+-- poll uses this to detect that and re-apply. English needs no overlay, so it
+-- always reports active. Compares live UIStrings against the English backup:
+-- if any key still differs, the overlay survives; if every key matches English,
+-- it was reverted. When the backup is unavailable it reports active so the poll
+-- doesn't thrash re-applying on an indeterminate state.
+function _LanguageOverlayActive()
+    if _CurrentLanguage == nil or _CurrentLanguage == "en" then return true end
+    local backup = _EnglishBackup and _EnglishBackup.UIStrings
+    if type(backup) ~= "table" or type(UIStrings) ~= "table" then return true end
+    for k, v in pairs(backup) do
+        if UIStrings[k] ~= v then return true end
+    end
+    return false
+end
+
 -- Default language
 if not _CurrentLanguage then
     _CurrentLanguage = "en"
