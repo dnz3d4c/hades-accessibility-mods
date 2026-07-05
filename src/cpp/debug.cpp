@@ -464,12 +464,13 @@ static std::string DetectGameLanguageFromLua(lua_State* L)
 // Returns language code (e.g. "fr") or empty string if detection fails.
 static std::string DetectGameLanguage()
 {
-    // Build save path: %USERPROFILE%/Documents/Saved Games/Hades/
+    // Build save path: %USERPROFILE%/Saved Games/Hades/ (the Windows "Saved Games"
+    // known folder — Hades does not use Documents). Fallback behind GetLanguage().
     wchar_t userProfile[MAX_PATH] = {};
     DWORD len = GetEnvironmentVariableW(L"USERPROFILE", userProfile, MAX_PATH);
     if (len == 0 || len >= MAX_PATH) return "";
 
-    std::wstring saveDir = std::wstring(userProfile) + L"\\Documents\\Saved Games\\Hades\\";
+    std::wstring saveDir = std::wstring(userProfile) + L"\\Saved Games\\Hades\\";
 
     // Read activeProfile to determine which profile number
     std::wstring activeProfilePath = saveDir + L"activeProfile";
@@ -752,9 +753,6 @@ static bool TryReapplyLanguage(lua_State* L, int newIdx)
 // low rate from the game-thread callback; no-op when unchanged.
 void ReapplyLanguageIfChanged(lua_State* L)
 {
-    // A manual language.flag override pins the language — don't auto-switch.
-    if (!ReadLanguageFlag().empty()) return;
-
     std::string detected = DetectGameLanguageFromLua(L);
     if (detected.empty()) return;
 
@@ -762,7 +760,11 @@ void ReapplyLanguageIfChanged(lua_State* L)
     // FindLangIndex returns 0 both for "en" and for an unknown code; ignore an
     // unrecognized code so we don't wrongly snap to English.
     if (_stricmp(s_supportedLanguages[idx].code, detected.c_str()) != 0) return;
-    if (idx == s_currentLangIndex) return;   // no change
+    if (idx == s_currentLangIndex) return;   // no change (common case — no disk I/O)
+
+    // A manual language.flag override pins the language — don't auto-switch. Checked
+    // only on a detected change so the poll doesn't hit disk every tick.
+    if (!ReadLanguageFlag().empty()) return;
 
     if (TryReapplyLanguage(L, idx)) {
         LoadSubtitleData(L);   // reload subtitles/{lang}.lua (has its own SEH guard)
