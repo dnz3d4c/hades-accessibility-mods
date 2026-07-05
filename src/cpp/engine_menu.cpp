@@ -267,15 +267,17 @@ void SpeakLabel(const char* label)
 }
 
 // Accept text as a label. Normal items need >=2 chars with a letter (this skips
-// value/decorative boxes holding "0", "p", "`"). In "loose" mode (key-binding
-// rows) a short alnum token like "W", "0" or "F5" — the on-screen key — is kept.
+// value/decorative boxes holding "0", "p", "`"); a non-ASCII UTF-8 char (e.g. a
+// CJK glyph) counts as a letter. In "loose" mode (key-binding rows) a short
+// alnum token like "W", "0" or "F5" — the on-screen key — is kept.
 bool AcceptLabel(const char* t, bool loose)
 {
     int len = 0; bool letter = false, alnum = false;
     for (; t[len]; len++) {
-        char c = t[len];
+        unsigned char c = (unsigned char)t[len];
         if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) { letter = true; alnum = true; }
         else if (c >= '0' && c <= '9') alnum = true;
+        else if (c >= 0x80) letter = true;   // non-ASCII UTF-8 (validated by ReadTextBoxText)
     }
     if (len >= 2 && letter) return true;
     if (loose && len >= 1 && len <= 3 && alnum) return true;
@@ -290,8 +292,22 @@ bool ReadTextBoxText(void* tb, char* out, size_t outsz, bool loose)
     if (!SafeReadBytes(txt, reinterpret_cast<uint8_t*>(tb) + 0xA98, sizeof(txt))) return false;
     txt[sizeof(txt) - 1] = 0;
     const char* t = txt; while (*t == ' ') t++;
+    // Copy printable ASCII and well-formed UTF-8 multibyte sequences (localized
+    // labels such as Korean "설정"); stop at a control char or a malformed byte
+    // so a memory-scrape of garbage still can't win.
     char tmp[96]; size_t L = 0;
-    for (; t[L] && L < sizeof(tmp) - 1; L++) { unsigned char c = (unsigned char)t[L]; if (c < 0x20 || c > 0x7E) break; tmp[L] = t[L]; }
+    while (t[L] && L < sizeof(tmp) - 1) {
+        unsigned char c = (unsigned char)t[L];
+        if (c < 0x20) break;                                  // control char
+        if (c <= 0x7E) { tmp[L] = t[L]; L++; continue; }      // printable ASCII
+        int seq = (c >= 0xF0 && c <= 0xF7) ? 4 : (c >= 0xE0 && c <= 0xEF) ? 3 : (c >= 0xC2 && c <= 0xDF) ? 2 : 0;
+        if (seq == 0 || L + (size_t)seq > sizeof(tmp) - 1) break;   // invalid lead, or won't fit
+        bool ok = true;
+        for (int k = 1; k < seq; k++) { unsigned char cc = (unsigned char)t[L + k]; if (cc < 0x80 || cc > 0xBF) { ok = false; break; } }
+        if (!ok) break;                                       // truncated / malformed sequence
+        for (int k = 0; k < seq; k++) tmp[L + k] = t[L + k];
+        L += (size_t)seq;
+    }
     while (L > 0 && tmp[L - 1] == ' ') L--;
     tmp[L] = 0;
     if (!AcceptLabel(tmp, loose)) return false;
