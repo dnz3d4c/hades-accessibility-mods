@@ -36,7 +36,7 @@ local function BuildWeaponStatsString()
     if not WeaponSets or not WeaponSets.HeroMeleeWeapons then return "" end
     local parts = {}
     for _, weaponName in ipairs(WeaponSets.HeroMeleeWeapons) do
-        local displayName = weaponDisplayNames[weaponName] or weaponName
+        local displayName = (_G.WeaponDisplayNames and _G.WeaponDisplayNames[weaponName]) or weaponDisplayNames[weaponName] or weaponName
         if not IsWeaponUnlocked or not IsWeaponUnlocked(weaponName) then
             parts[#parts + 1] = displayName .. " Locked"
         else

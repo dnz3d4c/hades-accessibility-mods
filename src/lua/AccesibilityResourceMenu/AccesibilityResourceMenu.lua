@@ -148,14 +148,16 @@ function CreateAssesResourceText(screen)
     local components = screen.Components
     local itemIndex = 0
 
+    -- Resource labels come from the translated UIStrings table so they follow the
+    -- active language instead of being hardcoded English.
     local codeToDisplayName = {
-        {["key"] = "MetaPoints", ["value"] = "Darkness"},
-        {["key"] = "Gems", ["value"] = "Gemstones"},
-        {["key"] = "LockKeys", ["value"] = "Chthonic Keys"},
-        {["key"] = "GiftPoints", ["value"] = "Nectar"},
-        {["key"] = "SuperGems", ["value"] = "Diamonds"},
-        {["key"] = "SuperGiftPoints", ["value"] = "Ambrosia"},
-        {["key"] = "SuperLockKeys", ["value"] = "Titan Blood"},
+        {["key"] = "MetaPoints", ["value"] = UIStrings.Darkness},
+        {["key"] = "Gems", ["value"] = UIStrings.Gemstones},
+        {["key"] = "LockKeys", ["value"] = UIStrings.ChthonicKeys},
+        {["key"] = "GiftPoints", ["value"] = UIStrings.Nectar},
+        {["key"] = "SuperGems", ["value"] = UIStrings.Diamonds},
+        {["key"] = "SuperGiftPoints", ["value"] = UIStrings.Ambrosia},
+        {["key"] = "SuperLockKeys", ["value"] = UIStrings.TitanBlood},
     }
     local nameToWeaponDisplayInfo = {
         SwordWeapon = {
@@ -222,17 +224,17 @@ function CreateAssesResourceText(screen)
     local isRun = not string.find(curMap, "RoomPreRun") and curMap:find("DeathArea", 1, true) ~= 1 and curMap:find("E_", 1, true) ~= 1
 
     if isRun then
-        addLine("Chamber: " .. GetRunDepth( CurrentRun ))
+        addLine(string.format(UIStrings.ChamberFmt, GetRunDepth( CurrentRun )))
     end
 
-    addLine("Health: " .. (CurrentRun.Hero.Health or 0) .. "/" .. (CurrentRun.Hero.MaxHealth or 0))
+    addLine(UIStrings.Health .. ": " .. (CurrentRun.Hero.Health or 0) .. "/" .. (CurrentRun.Hero.MaxHealth or 0))
 
     if not string.find(curMap, "RoomPreRun") and curMap:find("DeathArea", 1, true) ~= 1 then
         addLine("Death Defiances: " .. (#CurrentRun.Hero.LastStands or 0))
         if GetNumMetaUpgrades( "RerollMetaUpgrade" ) + GetNumMetaUpgrades("RerollPanelMetaUpgrade") > 0 then
             addLine("Fated Rerolls: " .. (CurrentRun.NumRerolls or 0))
         end
-        addLine("Obols: " .. ((CurrentRun or {Money = 0}).Money or 0))
+        addLine(UIStrings.Obols .. ": " .. ((CurrentRun or {Money = 0}).Money or 0))
     end
     if GameState.LastAwardTrait ~= nil and HeroHasTrait(GameState.LastAwardTrait) then
         addLine("Keepsake: " .. (keepsakeTraitToName[GameState.LastAwardTrait] or GameState.LastAwardTrait))
@@ -258,8 +260,8 @@ function CreateAssesResourceText(screen)
         local weaponAspect = GetEquippedWeaponTraitIndex(weapon)
         local weaponAspectLevel = GetWeaponUpgradeLevel(weapon, weaponAspect)
         weaponAspect = nameToWeaponDisplayInfo[weapon].Aspect[weaponAspect]
-        weapon = nameToWeaponDisplayInfo[weapon].Name
-        addLine("Weapon: " .. weapon .. ", Aspect: " .. weaponAspect .. ", Level: " .. weaponAspectLevel)
+        weapon = (WeaponDisplayNames and WeaponDisplayNames[weapon]) or nameToWeaponDisplayInfo[weapon].Name
+        addLine(string.format(UIStrings.WeaponFmt, weapon) .. ", " .. string.format(UIStrings.AspectFmt, weaponAspect) .. ", " .. string.format(UIStrings.LevelFmt, weaponAspectLevel))
     end
     for kKey,vValue in pairs(codeToDisplayName) do
         k = vValue["key"]

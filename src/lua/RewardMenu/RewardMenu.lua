@@ -254,7 +254,7 @@ function AddObols(objects)
         if IsUseable({ Id = NV[ID] }) then
             local obols = {
                 ["ObjectId"] = NV[ID],
-                ["Name"] = "Obols",
+                ["Name"] = UIStrings.Obols,
             }
             if not ObjectAlreadyPresent(obols, copy) then
                 table.insert(copy, obols)
@@ -274,7 +274,7 @@ function AddDarkness(objects)
         if IsUseable({ Id = NV[ID] }) then
             local darkness = {
                 ["ObjectId"] = NV[ID],
-                ["Name"] = "Darkness",
+                ["Name"] = UIStrings.Darkness,
             }
             if not ObjectAlreadyPresent(darkness, copy) then
                 table.insert(copy, darkness)
@@ -294,7 +294,7 @@ function AddGemstones(objects)
         if IsUseable({ Id = NV[ID] }) then
             local gem = {
                 ["ObjectId"] = NV[ID],
-                ["Name"] = "Gemstones",
+                ["Name"] = UIStrings.Gemstones,
             }
             if not ObjectAlreadyPresent(gem, copy) then
                 table.insert(copy, gem)
@@ -314,7 +314,7 @@ function AddNectar(objects)
         if IsUseable({ Id = NV[ID] }) then
             local nectar = {
                 ["ObjectId"] = NV[ID],
-                ["Name"] = "Nectar",
+                ["Name"] = UIStrings.Nectar,
             }
             if not ObjectAlreadyPresent(nectar, copy) then
                 table.insert(copy, nectar)
@@ -334,7 +334,7 @@ function AddDiamonds(objects)
         if IsUseable({ Id = NV[ID] }) then
             local diamond = {
                 ["ObjectId"] = NV[ID],
-                ["Name"] = "Diamond",
+                ["Name"] = UIStrings.Diamonds,
             }
             if not ObjectAlreadyPresent(diamond, copy) then
                 table.insert(copy, diamond)
@@ -404,7 +404,7 @@ end
 local copy = ShallowCopyTable(objects)
 local rack = {
 ["ObjectId"] = NV[1],
-["Name"] = "Keepsake Display Case",
+["Name"] = UIStrings.KeepsakeDisplayCase,
 }
 if not ObjectAlreadyPresent(rack, copy) then
 table.insert(copy, rack)
@@ -436,7 +436,7 @@ local NV = CurrentRun.CurrentRoom.WellShop.ObjectId
 local copy = ShallowCopyTable(objects)
 local well = {
 ["ObjectId"] = CurrentRun.CurrentRoom.WellShop.ObjectId,
-["Name"] = "Well of Charon",
+["Name"] = UIStrings.WellOfCharon,
 }
 if not ObjectAlreadyPresent(well, copy) then
 table.insert(copy, well)
@@ -452,7 +452,7 @@ local NV = CurrentRun.CurrentRoom.SellTraitShop.ObjectId
 local copy = ShallowCopyTable(objects)
 local pool = {
 ["ObjectId"] = CurrentRun.CurrentRoom.SellTraitShop.ObjectId,
-["Name"] = "Pool of Purging",
+["Name"] = UIStrings.PoolOfPurging,
 }
 if not ObjectAlreadyPresent(pool, copy) then
 table.insert(copy, pool)
@@ -544,7 +544,7 @@ end
 local copy = ShallowCopyTable(objects)
 local window = {
 ["ObjectId"] = NV[1],
-["Name"] = "Escape Window",
+["Name"] = UIStrings.EscapeWindow,
 }
 if not ObjectAlreadyPresent(window, copy) then
 table.insert(copy, window)
@@ -602,7 +602,7 @@ end
 local copy = ShallowCopyTable(objects)
 local contractor = {
 ["ObjectId"] = NV[1],
-["Name"] = "House Contractor",
+["Name"] = UIStrings.HouseContractor,
 ["DestinationOffsetY"] = 25,
 }
 if not ObjectAlreadyPresent(contractor, copy) then
@@ -626,7 +626,7 @@ end
 local copy = ShallowCopyTable(objects)
 local broker = {
 ["ObjectId"] = NV[1],
-["Name"] = "Wretched Broker",
+["Name"] = UIStrings.WretchedBroker,
 ["DestinationOffsetX"] = -225,
 ["DestinationOffsetY"] = -100
 }
@@ -707,7 +707,7 @@ function AddMirrorOfNight(objects)
     local copy = ShallowCopyTable(objects)
     local mirror = {
         ["ObjectId"] = NV[1],
-        ["Name"] = "Mirror of Night",
+        ["Name"] = UIStrings.MirrorOfNight,
     }
     if not ObjectAlreadyPresent(mirror, copy) then
         table.insert(copy, mirror)
@@ -733,7 +733,7 @@ function AddFatedList(objects)
     local copy = ShallowCopyTable(objects)
     local fatedList = {
         ["ObjectId"] = questLogId,
-        ["Name"] = "Fated List of Minor Prophecies",
+        ["Name"] = UIStrings.FatedList,
     }
     if not ObjectAlreadyPresent(fatedList, copy) then
         table.insert(copy, fatedList)
@@ -818,7 +818,7 @@ function AddRunHistory(objects)
     local copy = ShallowCopyTable(objects)
     local history = {
         ["ObjectId"] = 488633,
-        ["Name"] = "Run History",
+        ["Name"] = UIStrings.RunHistory,
     }
     if not ObjectAlreadyPresent(history, copy) then
         table.insert(copy, history)
@@ -840,7 +840,7 @@ function AddMusicPlayer(objects)
     local copy = ShallowCopyTable(objects)
     local player = {
         ["ObjectId"] = musicPlayerId,
-        ["Name"] = "Music Player",
+        ["Name"] = UIStrings.MusicPlayer,
     }
     if not ObjectAlreadyPresent(player, copy) then
         table.insert(copy, player)
@@ -892,7 +892,7 @@ function AddScryingPool(objects)
     local copy = ShallowCopyTable(objects)
     local pool = {
         ["ObjectId"] = poolId,
-        ["Name"] = "Scrying Pool",
+        ["Name"] = UIStrings.ScryingPool,
     }
     if not ObjectAlreadyPresent(pool, copy) then
         table.insert(copy, pool)
@@ -991,7 +991,7 @@ function AddRoomDoors(objects)
         -- Door from main hall to Zagreus's bedroom
         local door = {
             ["ObjectId"] = 391697,
-            ["Name"] = "Door to Bedroom",
+            ["Name"] = string.format(UIStrings.DoorToX, "Bedroom"),
             ["RoomDoor"] = true,
             ["DoorArgs"] = { Name = "DeathAreaBedroom", HeroStartPoint = 40009, HeroEndPoint = 40012, CheckBinkSetChange = true },
         }
@@ -1004,7 +1004,7 @@ function AddRoomDoors(objects)
         if IsUseable({ Id = officeDoorId }) then
             local officeDoor = {
                 ["ObjectId"] = officeDoorId,
-                ["Name"] = "Door to Admin Office",
+                ["Name"] = string.format(UIStrings.DoorToX, "Admin Office"),
                 ["RoomDoor"] = true,
                 ["DoorArgs"] = { Name = "DeathAreaOffice" },
             }
@@ -1016,7 +1016,7 @@ function AddRoomDoors(objects)
         -- Door from admin office back to main hall
         local hallDoor = {
             ["ObjectId"] = 487886,
-            ["Name"] = "Door to Main Hall",
+            ["Name"] = string.format(UIStrings.DoorToX, "Main Hall"),
             ["RoomDoor"] = true,
             ["DoorArgs"] = { Name = "DeathArea", HeroStartPoint = 427202, HeroEndPoint = 427201 },
         }
@@ -1027,7 +1027,7 @@ function AddRoomDoors(objects)
         -- Door back to the main hall
         local hallDoor = {
             ["ObjectId"] = 420896,
-            ["Name"] = "Door to Main Hall",
+            ["Name"] = string.format(UIStrings.DoorToX, "Main Hall"),
             ["RoomDoor"] = true,
             ["DoorArgs"] = { Name = "DeathArea", HeroStartPoint = 390004, HeroEndPoint = 390002, CheckBinkSetChange = true },
         }
@@ -1037,7 +1037,7 @@ function AddRoomDoors(objects)
         -- Door to the courtyard (pre-run area)
         local courtyardDoor = {
             ["ObjectId"] = 420897,
-            ["Name"] = "Door to Courtyard",
+            ["Name"] = string.format(UIStrings.DoorToX, "Courtyard"),
             ["RoomDoor"] = true,
             ["DoorArgs"] = { Name = "RoomPreRun", HeroStartPoint = 40009, HeroEndPoint = 40012, CheckBinkSetChange = true },
         }
@@ -1048,7 +1048,7 @@ function AddRoomDoors(objects)
         -- Door back to Zagreus's bedroom
         local bedroomDoor = {
             ["ObjectId"] = 421119,
-            ["Name"] = "Door to Bedroom",
+            ["Name"] = string.format(UIStrings.DoorToX, "Bedroom"),
             ["RoomDoor"] = true,
             ["DoorArgs"] = { Name = "DeathAreaBedroom", HeroStartPoint = 390514, HeroEndPoint = 390515 },
         }
@@ -1095,7 +1095,7 @@ function AddExaminePoints(objects)
         for id, inspectData in pairs(inspectPoints) do
             if IsUseable({ Id = id }) then
                 pointNum = pointNum + 1
-                local pointName = "Examine Point " .. pointNum
+                local pointName = UIStrings.ExaminePoint .. " " .. pointNum
                 -- Try to get a display name from the inspect data
                 if inspectData and inspectData.InteractTextLineSets then
                     for setName, _ in pairs(inspectData.InteractTextLineSets) do
@@ -1250,7 +1250,7 @@ function CreateRewardButtons(screen, rewards)
             X = xPos,
             Y = curY
         })
-        local healthText = "Health: " .. (CurrentRun.Hero.Health or 0) .. "/" .. (CurrentRun.Hero.MaxHealth or 0)
+        local healthText = UIStrings.Health .. ": " .. (CurrentRun.Hero.Health or 0) .. "/" .. (CurrentRun.Hero.MaxHealth or 0)
         CreateTextBox({
             Id = components.statsTextBacking.Id,
             Text = healthText,
@@ -1298,7 +1298,15 @@ function CreateRewardButtons(screen, rewards)
         if reward.Args ~= nil and reward.Args.ForceLootName then
             displayText = reward.Args.ForceLootName:gsub("Upgrade", ""):gsub("Drop", "")
         end
-        displayText = nameToPreviewName[displayText:gsub("Drop", ""):gsub("StoreReward", "")] or displayText
+        -- Prefer the translated global name tables (they share the same keys as the
+        -- local nameToPreviewName: weapon codes, God*Upgrade, NPC_*); fall back to the
+        -- local English table for keys with no translated global (resources, fountains).
+        local previewKey = displayText:gsub("Drop", ""):gsub("StoreReward", "")
+        displayText = (_G.WeaponDisplayNames and _G.WeaponDisplayNames[previewKey])
+            or (_G.GodDisplayNames and _G.GodDisplayNames[previewKey])
+            or (_G.NPCDisplayNames and _G.NPCDisplayNames[previewKey])
+            or (_G.BoonDisplayNames and _G.BoonDisplayNames[previewKey])
+            or nameToPreviewName[previewKey] or displayText
         displayText = (displayText .. GetWeaponDisplayConditions(reward.Name)) or displayText
         components[buttonKey].displayText = displayText
         -- Build full speech text (includes weapon description if applicable)

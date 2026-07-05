@@ -390,7 +390,7 @@ OnMouseOver{ "SellSlot1 SellSlot2 SellSlot3",
 
         -- Trait name
         local traitName = button.UpgradeName or ""
-        local displayName = SellTraitDisplayNames[traitName] or ""
+        local displayName = (_G.BoonDisplayNames and _G.BoonDisplayNames[traitName]) or SellTraitDisplayNames[traitName] or ""
         if displayName == "" then
             displayName = SafeGetDisplayName(traitName)
         end
@@ -534,7 +534,7 @@ ModUtil.WrapBaseFunction("CreateSellButtons", function(baseFunc)
         local firstButton = components["PurchaseButton1"]
         if firstButton then
             local traitName = firstButton.UpgradeName or ""
-            local displayName = SellTraitDisplayNames[traitName] or ""
+            local displayName = (_G.BoonDisplayNames and _G.BoonDisplayNames[traitName]) or SellTraitDisplayNames[traitName] or ""
             if displayName == "" then displayName = SafeGetDisplayName(traitName) end
             if displayName == "" and BoonDisplayNames and BoonDisplayNames[traitName] then
                 displayName = BoonDisplayNames[traitName]
@@ -622,7 +622,7 @@ end
 ModUtil.WrapBaseFunction("HandleSellChoiceSelection", function(baseFunc, screen, button)
     local traitName = button and button.UpgradeName or ""
     local value = button and button.Value or 0
-    local displayName = SellTraitDisplayNames[traitName] or ""
+    local displayName = (_G.BoonDisplayNames and _G.BoonDisplayNames[traitName]) or SellTraitDisplayNames[traitName] or ""
     if displayName == "" then
         displayName = SafeGetDisplayName(traitName)
     end

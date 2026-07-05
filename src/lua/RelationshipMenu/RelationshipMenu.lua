@@ -147,7 +147,8 @@ function CreateRelationshipText(screen)
 
     for k, v in pairs(giftNPCNames) do
         npcName = v["key"]
-        displayName = v["value"]
+        -- Prefer the translated global name tables (keyed by NPC_* / God*Upgrade).
+        displayName = (_G.NPCDisplayNames and _G.NPCDisplayNames[v["key"]]) or (_G.GodDisplayNames and _G.GodDisplayNames[v["key"]]) or v["value"]
         numHearts = GetGiftLevel(npcName)
         maxHearts = GetMaxGiftLevel(npcName)
         if numHearts > 0 and maxHearts > 0 then

@@ -161,8 +161,13 @@ function CreateItemButtons(screen, items)
             components[buttonKey].item = item
             components[buttonKey].OnPressedFunctionName = "MoveToItem"
             components[buttonKey].OnMouseOverFunctionName = "OnStoreItemMouseOver"
-            displayText = nameToPreviewName[displayText:gsub("Drop", ""):gsub("StoreReward", "")] or displayText
-            components[buttonKey].displayText = displayText .. ": " .. item.Cost .. " Obols"
+            local previewKey = displayText:gsub("Drop", ""):gsub("StoreReward", "")
+            displayText = (_G.WeaponDisplayNames and _G.WeaponDisplayNames[previewKey])
+                or (_G.GodDisplayNames and _G.GodDisplayNames[previewKey])
+                or (_G.NPCDisplayNames and _G.NPCDisplayNames[previewKey])
+                or (_G.BoonDisplayNames and _G.BoonDisplayNames[previewKey])
+                or nameToPreviewName[previewKey] or displayText
+            components[buttonKey].displayText = displayText .. ": " .. item.Cost .. " " .. UIStrings.Obols
             AttachLua({ Id = components[buttonKey].Id, Table = components[buttonKey] })
             CreateTextBox({
                 Id =components[buttonKey].Id,

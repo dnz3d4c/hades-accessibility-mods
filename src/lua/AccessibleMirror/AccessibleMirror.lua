@@ -811,7 +811,7 @@ OnMouseOver{ "ButtonMetaUpgradeUnlockPanel",
         if not screen or not screen.Components then return end
         local button = screen.Components.UnlockNextPanelButton
         if button and button.Cost then
-            local speech = "Unlock next set of Mirror upgrades, " .. button.Cost .. " Chthonic Keys"
+            local speech = "Unlock next set of Mirror upgrades, " .. button.Cost .. " " .. UIStrings.ChthonicKeys
             if not HasResource("LockKeys", button.Cost) then
                 speech = speech .. ", " .. UIStrings.CannotAfford
             end

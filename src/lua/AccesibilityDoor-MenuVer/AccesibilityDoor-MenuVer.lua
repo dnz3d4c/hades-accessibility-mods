@@ -155,7 +155,11 @@ function CreateAssesDoorButtons(screen, doors)
             else
                 displayText = displayText .. getDoorSound(door, false)
             end
-            displayText = nameToPreviewName[displayText] or displayText
+            displayText = (_G.WeaponDisplayNames and _G.WeaponDisplayNames[displayText])
+                or (_G.GodDisplayNames and _G.GodDisplayNames[displayText])
+                or (_G.NPCDisplayNames and _G.NPCDisplayNames[displayText])
+                or (_G.BoonDisplayNames and _G.BoonDisplayNames[displayText])
+                or nameToPreviewName[displayText] or displayText
             local args = {RoomData = door.Room}
             local rewardOverrides = args.RoomData.RewardOverrides or {}
             local encounterData = args.RoomData.Encounter or {}
