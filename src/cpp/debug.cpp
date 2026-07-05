@@ -407,6 +407,59 @@ static int FindLangIndex(const char* code)
     return 0;  // Default to English
 }
 
+// Inner SEH-protected call to the game's GetLanguage() Lua function (no C++
+// objects — avoids C2712). Writes the language code into out and returns true.
+static bool TryGetLanguageFromLua(lua_State* L, char* out, size_t outSize)
+{
+    int savedTop = lua.gettop(L);
+    __try {
+        lua.getglobal(L, "GetLanguage");
+        int fnType = lua.type(L, -1);
+        // The game may wrap globals into ModUtil dispatch tables, so accept
+        // both plain functions (LUA_TFUNCTION) and callable tables (LUA_TTABLE).
+        // This also rejects nil (LUA_TNIL) and none (LUA_TNONE).
+        if (fnType != LUA_TFUNCTION && fnType != LUA_TTABLE) {
+            lua.settop(L, savedTop);
+            return false;
+        }
+
+        // Every in-game caller invokes GetLanguage({}), so push an empty table.
+        lua.createtable(L, 0, 0);
+        if (lua.pcallk(L, 1, 1, 0, 0, nullptr) != 0) {
+            lua.settop(L, savedTop);
+            return false;
+        }
+
+        const char* code = lua.tolstring(L, -1, nullptr);
+        if (!code || !code[0]) {
+            lua.settop(L, savedTop);
+            return false;
+        }
+
+        // Copy the string out of the Lua stack before popping (dangling risk).
+        snprintf(out, outSize, "%s", code);
+        lua.settop(L, savedTop);
+        return true;
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        Log::Warn("[LANGUAGE] GetLanguage() call crashed: 0x%08X", GetExceptionCode());
+        lua.settop(L, savedTop);
+        return false;
+    }
+}
+
+// Detect the game's current language via its GetLanguage() Lua function. This is
+// the authoritative source the game itself uses for localization and works
+// regardless of the save-file location. Returns the language code (e.g. "ko")
+// or an empty string if the function is unavailable.
+static std::string DetectGameLanguageFromLua(lua_State* L)
+{
+    char buf[16] = {};
+    if (TryGetLanguageFromLua(L, buf, sizeof(buf))) {
+        return std::string(buf);
+    }
+    return "";
+}
+
 // Try to detect game language from Profile.sjson in the user's save folder.
 // Returns language code (e.g. "fr") or empty string if detection fails.
 static std::string DetectGameLanguage()
@@ -606,7 +659,17 @@ void LoadLanguageState(lua_State* L)
     // Determine language code (C++ objects outside __try — avoids C2712)
     std::string savedLang = ReadLanguageFlag();
 
-    // If no flag file, try auto-detection from game profile
+    // If no flag file, ask the game directly via its GetLanguage() Lua function.
+    // This is the authoritative language source and works regardless of where
+    // the game stores its save files.
+    if (savedLang.empty()) {
+        savedLang = DetectGameLanguageFromLua(L);
+        if (!savedLang.empty()) {
+            Log::Info("[LANGUAGE] Detected game language via GetLanguage(): %s", savedLang.c_str());
+        }
+    }
+
+    // Fall back to parsing the game profile if GetLanguage() was unavailable.
     if (savedLang.empty()) {
         savedLang = DetectGameLanguage();
         if (!savedLang.empty() && savedLang != "en") {
