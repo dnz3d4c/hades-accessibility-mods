@@ -428,7 +428,16 @@ DWORD WINAPI WorkerThread(LPVOID)
             Debug::CheckSubtitleToggle(L);
             // Damage feedback toggle: Shift+\ (pipe) or L3 (always active)
             Debug::CheckDamageFeedbackToggle(L);
-            // Language auto-detection handled by LoadLanguageState at startup (no manual toggle)
+            // Re-detect live in-game language changes (Settings > Language), which
+            // trigger no Lua state reset; re-apply overlay + subtitles when changed.
+            {
+                static ULONGLONG s_lastLangPoll = 0;
+                ULONGLONG now = GetTickCount64();
+                if (now - s_lastLangPoll >= 750) {
+                    Debug::ReapplyLanguageIfChanged(L);
+                    s_lastLangPoll = now;
+                }
+            }
             // Continuously poll XInput for stick/dpad tracking (rate-limited to ~120fps)
             {
                 static ULONGLONG s_lastInputPoll = 0;

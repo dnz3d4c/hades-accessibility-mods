@@ -63,6 +63,13 @@ void BackupEnglishTables(lua_State* L);
 // Get the current language code (e.g. "en", "fr", "de").
 const char* GetCurrentLanguage();
 
+// Poll the game's current language (via GetLanguage()) and, if it changed since
+// the last applied language, re-apply the language overlay + subtitle data.
+// Handles live in-game language switches (Settings > Language) that trigger no
+// Lua state reset. No-op when unchanged or when a language.flag override exists.
+// Call on the game thread (from PostPcallCallback) at a low poll rate.
+void ReapplyLanguageIfChanged(lua_State* L);
+
 // Load subtitle data from x64/subtitles/{lang}.lua.
 // Sets the global SubtitleData table in Lua.
 // Call after bridge registration + mod loading (and after Lua state resets).

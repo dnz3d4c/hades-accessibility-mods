@@ -692,6 +692,66 @@ const char* GetCurrentLanguage()
     return s_supportedLanguages[s_currentLangIndex].code;
 }
 
+// Inner SEH-protected re-apply of a language overlay (no C++ objects in this
+// frame — avoids C2712). Unlike LoadLanguageState this does NOT re-run
+// _BackupEnglishTables: the backup captured true English once at startup, and
+// re-backing-up here would snapshot the currently-overlaid (e.g. Korean) values
+// as "English". Instead it restores the original English baseline and overlays
+// the new language on top.
+static void TryReapplyLanguage(lua_State* L, int newIdx)
+{
+    int savedTop = lua.gettop(L);
+    __try {
+        const char* code = s_supportedLanguages[newIdx].code;
+        s_currentLangIndex = newIdx;
+
+        lua.pushstring(L, code);
+        lua.setglobal(L, "_CurrentLanguage");
+
+        if (strcmp(code, "en") == 0) {
+            // LoadLanguageFile("en") is a no-op (English is embedded), so restore
+            // the English baseline explicitly to undo the previous overlay.
+            lua.getglobal(L, "_RestoreEnglish");
+            int fnType = lua.type(L, -1);
+            if (fnType == LUA_TFUNCTION || fnType == LUA_TTABLE) {
+                lua.pcallk(L, 0, 0, 0, 0, nullptr);
+            } else {
+                lua_pop(L, 1);
+            }
+        } else {
+            // LoadLanguageFile restores English first, then overlays the new language.
+            LoadLanguageFile(L, code);
+        }
+        Log::Info("[LANGUAGE] Re-applied language: %s", code);
+    } __except(EXCEPTION_EXECUTE_HANDLER) {
+        Log::Warn("[LANGUAGE] ReapplyLanguage crashed: 0x%08X", GetExceptionCode());
+        lua.settop(L, savedTop);
+    }
+}
+
+// Detect a live in-game language change (Settings > Language) and re-apply the
+// overlay + subtitle data. LoadLanguageState only runs at startup and on Lua
+// state reset, so switching language mid-session (which triggers no reset) would
+// otherwise leave UIStrings/subtitles stuck on the previous language. Polled at a
+// low rate from the game-thread callback; returns immediately when unchanged.
+void ReapplyLanguageIfChanged(lua_State* L)
+{
+    // A manual language.flag override pins the language — don't auto-switch.
+    if (!ReadLanguageFlag().empty()) return;
+
+    std::string detected = DetectGameLanguageFromLua(L);
+    if (detected.empty()) return;
+
+    int idx = FindLangIndex(detected.c_str());
+    // FindLangIndex returns 0 both for "en" and for an unknown code; ignore an
+    // unrecognized code so we don't wrongly snap to English.
+    if (_stricmp(s_supportedLanguages[idx].code, detected.c_str()) != 0) return;
+    if (idx == s_currentLangIndex) return;   // no change
+
+    TryReapplyLanguage(L, idx);
+    LoadSubtitleData(L);   // reload subtitles/{lang}.lua (has its own SEH guard)
+}
+
 // Inner SEH-protected subtitle chunk loader (no C++ objects — avoids C2712)
 static bool TryLoadSubtitleChunk(lua_State* L, const char* data, size_t size, const char* langCode)
 {
