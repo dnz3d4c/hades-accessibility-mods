@@ -21,18 +21,18 @@ local function _Log(msg) if LogEvent then LogEvent(msg) end end
 local function StripFormatting(text)
     if not text then return "" end
     text = text:gsub("{#[^}]*}", "")
-    text = text:gsub("{!Icons%.HealthRestore_Small_Tooltip}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestore_Small}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestoreHome}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestore}", " Healing")
-    text = text:gsub("{!Icons%.Health_Small_Tooltip}", " Health")
-    text = text:gsub("{!Icons%.Health_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthUp_Small}", " Max Health")
-    text = text:gsub("{!Icons%.HealthUp}", " Max Health")
-    text = text:gsub("{!Icons%.HealthDown_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthHome_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthHome}", " Health")
-    text = text:gsub("{!Icons%.Health}", " Health")
+    text = text:gsub("{!Icons%.HealthRestore_Small_Tooltip}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestore_Small}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestoreHome}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestore}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.Health_Small_Tooltip}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.Health_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthUp_Small}", " " .. UIStrings.MaxHealth)
+    text = text:gsub("{!Icons%.HealthUp}", " " .. UIStrings.MaxHealth)
+    text = text:gsub("{!Icons%.HealthDown_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthHome_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthHome}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.Health}", " " .. UIStrings.Health)
     text = text:gsub("{![^}]*}", "")
     text = text:gsub("{$[^}]*}", "")
     text = text:gsub("{[^}]*}", "")
@@ -847,7 +847,7 @@ local function BuildTraitTrayItemSpeech(traitData)
                 resistance = math.floor((1.0 - mult) * 100 + 0.5)
             end
         end
-        return "God Mode, " .. tostring(resistance) .. " percent damage resistance"
+        return "God Mode, " .. tostring(resistance) .. " " .. UIStrings.PercentDamageResistance
     end
 
     local parts = {}
@@ -882,7 +882,7 @@ local function BuildTraitTrayItemSpeech(traitData)
     -- Rarity (if applicable — skip for aspects, keepsakes, well items, chaos curses/blessings)
     if not isAspect and not isKeepsake and not isWellItem and not isChaosCurseItem and not isChaosBlessItem then
         if traitData.Rarity and traitData.Rarity ~= "" then
-            parts[#parts + 1] = traitData.Rarity
+            parts[#parts + 1] = (UIStrings[traitData.Rarity] or traitData.Rarity)
         end
     end
 
@@ -900,14 +900,14 @@ local function BuildTraitTrayItemSpeech(traitData)
     elseif isChaosBlessItem or isChaos then
         parts[#parts + 1] = "Chaos boon"
     elseif isWellItem then
-        parts[#parts + 1] = "Well of Charon"
+        parts[#parts + 1] = UIStrings.WellOfCharon
     elseif isDuo then
-        parts[#parts + 1] = "Duo"
+        parts[#parts + 1] = UIStrings.Duo
     else
         -- Slot info (Attack, Special, Cast, Dash, Call)
         if traitData.Slot then
             local slotName = SlotDisplayNames[traitData.Slot] or traitData.Slot
-            parts[#parts + 1] = slotName .. " boon"
+            parts[#parts + 1] = UIStrings[slotName .. "Boon"] or (slotName .. " boon")
         end
     end
 
@@ -920,7 +920,7 @@ local function BuildTraitTrayItemSpeech(traitData)
             return 0
         end)
         if ok and traitCount and traitCount > 1 then
-            parts[#parts + 1] = "Level " .. traitCount
+            parts[#parts + 1] = string.format(UIStrings.LevelFmt, traitCount)
         end
     end
 
@@ -928,7 +928,7 @@ local function BuildTraitTrayItemSpeech(traitData)
     if isKeepsake and not isCompanion and GetKeepsakeLevel then
         local ok, level = pcall(GetKeepsakeLevel, traitName)
         if ok and level and level > 0 then
-            parts[#parts + 1] = "Level " .. level
+            parts[#parts + 1] = string.format(UIStrings.LevelFmt, level)
         end
     end
 
@@ -1100,7 +1100,7 @@ ModUtil.WrapBaseFunction("MouseOverMetaIconTray", function(baseFunc, button)
 
     local speech = displayName
     if level > 0 then
-        speech = speech .. ", Level " .. level
+        speech = speech .. ", " .. string.format(UIStrings.LevelFmt, level)
     end
 
     -- Add description

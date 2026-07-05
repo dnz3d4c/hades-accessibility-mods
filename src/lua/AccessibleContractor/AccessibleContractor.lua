@@ -16,18 +16,18 @@ local function _Log(msg) if LogEvent then LogEvent(msg) end end
 local function StripFormatting(text)
     if not text then return "" end
     text = text:gsub("{#[^}]*}", "")
-    text = text:gsub("{!Icons%.HealthRestore_Small_Tooltip}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestore_Small}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestoreHome}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestore}", " Healing")
-    text = text:gsub("{!Icons%.Health_Small_Tooltip}", " Health")
-    text = text:gsub("{!Icons%.Health_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthUp_Small}", " Max Health")
-    text = text:gsub("{!Icons%.HealthUp}", " Max Health")
-    text = text:gsub("{!Icons%.HealthDown_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthHome_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthHome}", " Health")
-    text = text:gsub("{!Icons%.Health}", " Health")
+    text = text:gsub("{!Icons%.HealthRestore_Small_Tooltip}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestore_Small}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestoreHome}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestore}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.Health_Small_Tooltip}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.Health_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthUp_Small}", " " .. UIStrings.MaxHealth)
+    text = text:gsub("{!Icons%.HealthUp}", " " .. UIStrings.MaxHealth)
+    text = text:gsub("{!Icons%.HealthDown_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthHome_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthHome}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.Health}", " " .. UIStrings.Health)
     text = text:gsub("{![^}]*}", "")
     text = text:gsub("{$[^}]*}", "")
     text = text:gsub("{[^}]*}", "")
@@ -463,17 +463,17 @@ ModUtil.WrapBaseFunction("MouseOverGhostAdminItem", function(baseFunc, button)
     -- Add cost info for unpurchased items
     if button.Data then
         if button.Data.ResourceCost and not button.Free then
-            local resName = resourceNames[button.Data.ResourceName] or button.Data.ResourceName or ""
+            local resName = (_G.ResourceDisplayNames and _G.ResourceDisplayNames[button.Data.ResourceName]) or resourceNames[button.Data.ResourceName] or button.Data.ResourceName or ""
             if GameState and GameState.CosmeticsAdded and GameState.CosmeticsAdded[button.Data.Name] then
                 -- Already purchased
                 if button.Data.Removable then
                     if GameState.Cosmetics and GameState.Cosmetics[button.Data.Name] then
-                        speech = speech .. ", Active, Removable"
+                        speech = speech .. ", " .. UIStrings.Active .. ", Removable"
                     else
-                        speech = speech .. ", Purchased, Can Re-Add"
+                        speech = speech .. ", " .. UIStrings.Purchased .. ", Can Re-Add"
                     end
                 else
-                    speech = speech .. ", Purchased"
+                    speech = speech .. ", " .. UIStrings.Purchased
                 end
             else
                 speech = speech .. ", " .. button.Data.ResourceCost .. " " .. resName

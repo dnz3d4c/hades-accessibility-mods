@@ -237,7 +237,7 @@ function CreateAssesResourceText(screen)
         addLine(UIStrings.Obols .. ": " .. ((CurrentRun or {Money = 0}).Money or 0))
     end
     if GameState.LastAwardTrait ~= nil and HeroHasTrait(GameState.LastAwardTrait) then
-        addLine("Keepsake: " .. (keepsakeTraitToName[GameState.LastAwardTrait] or GameState.LastAwardTrait))
+        addLine(string.format(UIStrings.KeepsakeFmt, (keepsakeTraitToName[GameState.LastAwardTrait] or GameState.LastAwardTrait)))
         local levelText
         if IsKeepsakeMaxed(GameState.LastAwardTrait) then
             levelText = GetKeepsakeLevel(GameState.LastAwardTrait) .. " (maxed)"
@@ -253,7 +253,7 @@ function CreateAssesResourceText(screen)
                 remainingUses = traitData.RemainingUses
             end
         end
-        addLine("Companion: " .. (keepsakeTraitToName[GameState.LastAssistTrait] or GameState.LastAssistTrait) .. " (Level " .. GetKeepsakeLevel(GameState.LastAssistTrait) .. ", Uses " .. remainingUses .. ")")
+        addLine(string.format(UIStrings.CompanionFmt, (keepsakeTraitToName[GameState.LastAssistTrait] or GameState.LastAssistTrait)) .. " (Level " .. GetKeepsakeLevel(GameState.LastAssistTrait) .. ", Uses " .. remainingUses .. ")")
     end
     if GetEquippedWeapon() ~= nil then
         local weapon = GetEquippedWeapon()

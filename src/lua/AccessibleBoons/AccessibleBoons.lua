@@ -23,18 +23,18 @@ local function _Log(msg) if LogEvent then LogEvent(msg) end end
 local function StripFormatting(text)
     if not text then return "" end
     text = text:gsub("{#[^}]*}", "")
-    text = text:gsub("{!Icons%.HealthRestore_Small_Tooltip}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestore_Small}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestoreHome}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestore}", " Healing")
-    text = text:gsub("{!Icons%.Health_Small_Tooltip}", " Health")
-    text = text:gsub("{!Icons%.Health_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthUp_Small}", " Max Health")
-    text = text:gsub("{!Icons%.HealthUp}", " Max Health")
-    text = text:gsub("{!Icons%.HealthDown_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthHome_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthHome}", " Health")
-    text = text:gsub("{!Icons%.Health}", " Health")
+    text = text:gsub("{!Icons%.HealthRestore_Small_Tooltip}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestore_Small}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestoreHome}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestore}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.Health_Small_Tooltip}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.Health_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthUp_Small}", " " .. UIStrings.MaxHealth)
+    text = text:gsub("{!Icons%.HealthUp}", " " .. UIStrings.MaxHealth)
+    text = text:gsub("{!Icons%.HealthDown_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthHome_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthHome}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.Health}", " " .. UIStrings.Health)
     text = text:gsub("{![^}]*}", "")
     text = text:gsub("{$[^}]*}", "")
     text = text:gsub("{[^}]*}", "")
@@ -763,7 +763,7 @@ local function BuildTraitSpeech(button)
         end
     end
     if rarity and rarity ~= "" then
-        speech = speech .. ", " .. rarity
+        speech = speech .. ", " .. (UIStrings[rarity] or rarity)
     end
 
     -- Add slot info (what this boon affects)
@@ -951,7 +951,7 @@ local function BuildTraitSpeech(button)
                         -- Round to nearest integer for clean speech
                         local oldStr = tostring(math.floor(oldVal + 0.5))
                         local newStr = tostring(math.floor(newVal + 0.5))
-                        parts[#parts + 1] = oldStr .. suffix .. " to " .. newStr .. suffix
+                        parts[#parts + 1] = oldStr .. suffix .. " " .. UIStrings.To .. " " .. newStr .. suffix
                     end
                 end
                 if #parts > 0 then
@@ -977,7 +977,7 @@ end
 -- Build speech for a Chaos boon (TransformingTrait = curse + blessing combo)
 local function BuildChaosSpeech(button)
     local upgradeData = button.Data
-    local speech = "Chaos - "
+    local speech = (GodDisplayNames.TrialUpgrade or "Chaos") .. " - "
 
     -- Get the combo name — try hardcoded table first, then GetTraitTooltipTitle
     local comboName = ""
@@ -1005,7 +1005,7 @@ local function BuildChaosSpeech(button)
 
     -- Add rarity if present
     if upgradeData.Rarity and upgradeData.Rarity ~= "" then
-        speech = speech .. ", " .. upgradeData.Rarity
+        speech = speech .. ", " .. (UIStrings[upgradeData.Rarity] or upgradeData.Rarity)
     end
 
     -- Add curse info
@@ -1033,7 +1033,7 @@ local function BuildChaosSpeech(button)
             -- Try GetTraitTooltip on the blessing data
             local desc = SafeGetTraitDescription(blessingData)
             if desc ~= "" then
-                speech = speech .. ". Blessing: " .. desc
+                speech = speech .. ". " .. UIStrings.Blessing .. ": " .. desc
             end
         end
     end
@@ -1061,7 +1061,7 @@ local function BuildConsumableSpeech(button)
 
     -- Add rarity
     if upgradeData.Rarity and upgradeData.Rarity ~= "" then
-        speech = speech .. ", " .. upgradeData.Rarity
+        speech = speech .. ", " .. (UIStrings[upgradeData.Rarity] or upgradeData.Rarity)
     end
 
     -- Add description — try hardcoded GodBoonDescriptions first, then game's GetTraitTooltip

@@ -34,18 +34,18 @@ end
 local function StripFormatting(text)
     if not text then return "" end
     text = text:gsub("{#[^}]*}", "")
-    text = text:gsub("{!Icons%.HealthRestore_Small_Tooltip}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestore_Small}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestoreHome}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestore}", " Healing")
-    text = text:gsub("{!Icons%.Health_Small_Tooltip}", " Health")
-    text = text:gsub("{!Icons%.Health_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthUp_Small}", " Max Health")
-    text = text:gsub("{!Icons%.HealthUp}", " Max Health")
-    text = text:gsub("{!Icons%.HealthDown_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthHome_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthHome}", " Health")
-    text = text:gsub("{!Icons%.Health}", " Health")
+    text = text:gsub("{!Icons%.HealthRestore_Small_Tooltip}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestore_Small}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestoreHome}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestore}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.Health_Small_Tooltip}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.Health_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthUp_Small}", " " .. UIStrings.MaxHealth)
+    text = text:gsub("{!Icons%.HealthUp}", " " .. UIStrings.MaxHealth)
+    text = text:gsub("{!Icons%.HealthDown_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthHome_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthHome}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.Health}", " " .. UIStrings.Health)
     text = text:gsub("{![^}]*}", "")
     text = text:gsub("{$[^}]*}", "")
     text = text:gsub("{[^}]*}", "")
@@ -651,7 +651,7 @@ ModUtil.WrapBaseFunction("DisplayLocationText", function(baseFunc, eventSource, 
         local chamberInfo = ""
         local isHouseOrDeath = (args.Text == "Location_Home" or args.Text == "DeathMessage" or args.Text == "OutroDeathMessageAlt")
         if not isHouseOrDeath and CurrentRun and CurrentRun.RunDepthCache then
-            chamberInfo = ", Chamber " .. tostring(CurrentRun.RunDepthCache)
+            chamberInfo = ", " .. string.format(UIStrings.ChamberFmt, CurrentRun.RunDepthCache)
         end
 
         local queueSpeak = TolkSpeakQueue or TolkSpeak
@@ -843,7 +843,7 @@ ModUtil.WrapBaseFunction("AddTraitToHero", function(baseFunc, args)
             if _premiumVintageHealthGain then
                 -- Premium Vintage (Dionysus boon) nectar health restoration
                 if changeVal > 0 then
-                    queueSpeak("+" .. tostring(math.floor(changeVal)) .. " " .. UIStrings.MaxHealth .. " (Premium Vintage)")
+                    queueSpeak("+" .. tostring(math.floor(changeVal)) .. " " .. UIStrings.MaxHealth .. " (" .. (BoonDisplayNames.DionysusGiftDrop or "Premium Vintage") .. ")")
                 end
             elseif changeVal >= 20 then
                 queueSpeak(string.format(UIStrings.AcquiredFmt, "Centaur Heart") .. ", +" .. tostring(math.floor(changeVal)) .. " " .. UIStrings.MaxHealth)
@@ -871,7 +871,8 @@ ModUtil.WrapBaseFunction("AddTraitToHero", function(baseFunc, args)
 
         local rarity = ""
         if args.Rarity then
-            rarity = " (" .. tostring(args.Rarity) .. ")"
+            local rarityKey = tostring(args.Rarity)
+            rarity = " (" .. (UIStrings[rarityKey] or rarityKey) .. ")"
         end
 
         -- Skip internal bookkeeping traits that never resolved to a readable
@@ -1139,7 +1140,7 @@ ModUtil.WrapBaseFunction("RecordFish", function(baseFunc, fishName)
         local rarity = GetFishRarity(fishName)
         local speech = string.format(UIStrings.CaughtFmt, displayName)
         if rarity ~= "" then
-            speech = speech .. " (" .. rarity .. ")"
+            speech = speech .. " (" .. (UIStrings[rarity] or rarity) .. ")"
         end
         local queueSpeak = TolkSpeakQueue or TolkSpeak
         queueSpeak(speech)

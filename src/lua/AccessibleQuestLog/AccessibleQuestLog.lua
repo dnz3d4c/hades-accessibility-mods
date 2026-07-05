@@ -16,18 +16,18 @@ local function _Log(msg) if LogEvent then LogEvent(msg) end end
 local function StripFormatting(text)
     if not text then return "" end
     text = text:gsub("{#[^}]*}", "")
-    text = text:gsub("{!Icons%.HealthRestore_Small_Tooltip}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestore_Small}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestoreHome}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestore}", " Healing")
-    text = text:gsub("{!Icons%.Health_Small_Tooltip}", " Health")
-    text = text:gsub("{!Icons%.Health_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthUp_Small}", " Max Health")
-    text = text:gsub("{!Icons%.HealthUp}", " Max Health")
-    text = text:gsub("{!Icons%.HealthDown_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthHome_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthHome}", " Health")
-    text = text:gsub("{!Icons%.Health}", " Health")
+    text = text:gsub("{!Icons%.HealthRestore_Small_Tooltip}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestore_Small}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestoreHome}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestore}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.Health_Small_Tooltip}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.Health_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthUp_Small}", " " .. UIStrings.MaxHealth)
+    text = text:gsub("{!Icons%.HealthUp}", " " .. UIStrings.MaxHealth)
+    text = text:gsub("{!Icons%.HealthDown_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthHome_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthHome}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.Health}", " " .. UIStrings.Health)
     text = text:gsub("{![^}]*}", "")
     text = text:gsub("{$[^}]*}", "")
     text = text:gsub("{[^}]*}", "")
@@ -158,8 +158,8 @@ ModUtil.WrapBaseFunction("MouseOverQuest", function(baseFunc, button)
 
     -- Add reward info
     if questData.RewardResourceName and questData.RewardResourceAmount then
-        local resName = resourceNames[questData.RewardResourceName] or questData.RewardResourceName
-        speech = speech .. ", Reward: " .. questData.RewardResourceAmount .. " " .. resName
+        local resName = (_G.ResourceDisplayNames and _G.ResourceDisplayNames[questData.RewardResourceName]) or resourceNames[questData.RewardResourceName] or questData.RewardResourceName
+        speech = speech .. ", " .. string.format(UIStrings.RewardFmt, questData.RewardResourceAmount, resName)
     end
 
     if _questLogOpenSpeech then

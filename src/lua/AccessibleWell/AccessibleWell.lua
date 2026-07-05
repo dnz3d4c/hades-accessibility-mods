@@ -17,18 +17,18 @@ local function _Log(msg) if LogEvent then LogEvent(msg) end end
 local function StripFormatting(text)
     if not text then return "" end
     text = text:gsub("{#[^}]*}", "")
-    text = text:gsub("{!Icons%.HealthRestore_Small_Tooltip}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestore_Small}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestoreHome}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestore}", " Healing")
-    text = text:gsub("{!Icons%.Health_Small_Tooltip}", " Health")
-    text = text:gsub("{!Icons%.Health_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthUp_Small}", " Max Health")
-    text = text:gsub("{!Icons%.HealthUp}", " Max Health")
-    text = text:gsub("{!Icons%.HealthDown_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthHome_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthHome}", " Health")
-    text = text:gsub("{!Icons%.Health}", " Health")
+    text = text:gsub("{!Icons%.HealthRestore_Small_Tooltip}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestore_Small}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestoreHome}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestore}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.Health_Small_Tooltip}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.Health_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthUp_Small}", " " .. UIStrings.MaxHealth)
+    text = text:gsub("{!Icons%.HealthUp}", " " .. UIStrings.MaxHealth)
+    text = text:gsub("{!Icons%.HealthDown_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthHome_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthHome}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.Health}", " " .. UIStrings.Health)
     text = text:gsub("{![^}]*}", "")
     text = text:gsub("{$[^}]*}", "")
     text = text:gsub("{[^}]*}", "")
@@ -299,7 +299,7 @@ ModUtil.WrapBaseFunction("CreateStoreButtons", function(baseFunc)
         if CurrentRun and CurrentRun.Money then
             currentMoney = CurrentRun.Money
         end
-        local speech = "Well of Charon, " .. currentMoney .. " Obols available"
+        local speech = UIStrings.WellOfCharon .. ", " .. string.format(UIStrings.ObolsAvailableFmt, currentMoney)
         if _capturedFlavorText and _capturedFlavorText ~= "" then
             speech = speech .. ". " .. _capturedFlavorText
             _capturedFlavorText = nil
@@ -374,9 +374,9 @@ ModUtil.WrapBaseFunction("PurchaseConsumableItem", function(baseFunc, currentRun
     local maxHealthGain = maxHealthAfter - maxHealthBefore
     if maxHealthGain > 0 then
         if displayName ~= "" then
-            speech = displayName .. ": +" .. tostring(math.floor(maxHealthGain)) .. " Max Health"
+            speech = displayName .. ": +" .. tostring(math.floor(maxHealthGain)) .. " " .. UIStrings.MaxHealth
         else
-            speech = "+" .. tostring(math.floor(maxHealthGain)) .. " Max Health"
+            speech = "+" .. tostring(math.floor(maxHealthGain)) .. " " .. UIStrings.MaxHealth
         end
     end
 
@@ -384,9 +384,9 @@ ModUtil.WrapBaseFunction("PurchaseConsumableItem", function(baseFunc, currentRun
     local healAmount = healthAfter - healthBefore
     if healAmount > 0 and maxHealthGain == 0 then
         if displayName ~= "" then
-            speech = displayName .. ": Healed " .. tostring(math.floor(healAmount)) .. ", " .. tostring(math.floor(healthAfter)) .. " Health"
+            speech = displayName .. ": Healed " .. tostring(math.floor(healAmount)) .. ", " .. tostring(math.floor(healthAfter)) .. " " .. UIStrings.Health
         else
-            speech = "Healed " .. tostring(math.floor(healAmount)) .. ", " .. tostring(math.floor(healthAfter)) .. " Health"
+            speech = "Healed " .. tostring(math.floor(healAmount)) .. ", " .. tostring(math.floor(healthAfter)) .. " " .. UIStrings.Health
         end
     end
 
@@ -394,9 +394,9 @@ ModUtil.WrapBaseFunction("PurchaseConsumableItem", function(baseFunc, currentRun
     if healAmount < 0 then
         local cost = math.abs(math.floor(healAmount))
         if displayName ~= "" then
-            speech = displayName .. ": Lost " .. tostring(cost) .. " Health"
+            speech = displayName .. ": Lost " .. tostring(cost) .. " " .. UIStrings.Health
         else
-            speech = "Lost " .. tostring(cost) .. " Health"
+            speech = "Lost " .. tostring(cost) .. " " .. UIStrings.Health
         end
     end
 

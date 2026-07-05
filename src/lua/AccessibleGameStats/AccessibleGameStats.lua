@@ -38,7 +38,7 @@ local function BuildWeaponStatsString()
     for _, weaponName in ipairs(WeaponSets.HeroMeleeWeapons) do
         local displayName = (_G.WeaponDisplayNames and _G.WeaponDisplayNames[weaponName]) or weaponDisplayNames[weaponName] or weaponName
         if not IsWeaponUnlocked or not IsWeaponUnlocked(weaponName) then
-            parts[#parts + 1] = displayName .. " Locked"
+            parts[#parts + 1] = displayName .. " " .. UIStrings.Locked
         else
             local runs = GetNumRunsWithWeapon and GetNumRunsWithWeapon(weaponName) or 0
             local clears = GetNumRunsClearedWithWeapon and GetNumRunsClearedWithWeapon(weaponName) or 0

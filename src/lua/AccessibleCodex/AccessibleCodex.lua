@@ -19,18 +19,18 @@ local function _Log(msg) if LogEvent then LogEvent(msg) end end
 local function StripFormatting(text)
     if not text then return "" end
     text = text:gsub("{#[^}]*}", "")
-    text = text:gsub("{!Icons%.HealthRestore_Small_Tooltip}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestore_Small}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestoreHome}", " Healing")
-    text = text:gsub("{!Icons%.HealthRestore}", " Healing")
-    text = text:gsub("{!Icons%.Health_Small_Tooltip}", " Health")
-    text = text:gsub("{!Icons%.Health_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthUp_Small}", " Max Health")
-    text = text:gsub("{!Icons%.HealthUp}", " Max Health")
-    text = text:gsub("{!Icons%.HealthDown_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthHome_Small}", " Health")
-    text = text:gsub("{!Icons%.HealthHome}", " Health")
-    text = text:gsub("{!Icons%.Health}", " Health")
+    text = text:gsub("{!Icons%.HealthRestore_Small_Tooltip}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestore_Small}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestoreHome}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.HealthRestore}", " " .. UIStrings.Healing)
+    text = text:gsub("{!Icons%.Health_Small_Tooltip}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.Health_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthUp_Small}", " " .. UIStrings.MaxHealth)
+    text = text:gsub("{!Icons%.HealthUp}", " " .. UIStrings.MaxHealth)
+    text = text:gsub("{!Icons%.HealthDown_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthHome_Small}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.HealthHome}", " " .. UIStrings.Health)
+    text = text:gsub("{!Icons%.Health}", " " .. UIStrings.Health)
     text = text:gsub("{![^}]*}", "")
     text = text:gsub("{$[^}]*}", "")
     text = text:gsub("{[^}]*}", "")
@@ -133,7 +133,11 @@ local function GetUnlockProgressText(chapterName, entryName, entryData)
         elseif Codex[chapterName] and Codex[chapterName].UnlockType then
             unlockType = Codex[chapterName].UnlockType
         end
-        local actionDesc = UnlockTypeDescriptions[unlockType] or "encounters"
+        -- Resolve the translatable unlock types via UIStrings at runtime (UnlockTypeDescriptions
+        -- is a load-time table, so it can't reference UIStrings directly); other types keep their
+        -- English fallback since the language files have no translation for them.
+        local uiKey = ({ Interact = "Encounters", Slay = "Kills", SlayAlt = "Kills", Wield = "Uses", Fish = "Catches", Mystery = "Encounters" })[unlockType]
+        local actionDesc = (uiKey and UIStrings[uiKey]) or UnlockTypeDescriptions[unlockType] or UIStrings.Encounters
         parts[#parts + 1] = string.format(UIStrings.MoreEncountersFmt, nextThresholdRemaining, actionDesc)
     elseif nextPortionHasGameReq then
         if nextCustomText then

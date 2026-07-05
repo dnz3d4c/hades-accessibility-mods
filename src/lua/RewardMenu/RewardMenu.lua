@@ -1059,7 +1059,7 @@ function AddRoomDoors(objects)
         -- Exit to Persephone's garden (auto-activates on approach)
         local gardenExit = {
             ["ObjectId"] = 552607,
-            ["Name"] = "Path to Garden",
+            ["Name"] = UIStrings.PathToGarden,
         }
         if not ObjectAlreadyPresent(gardenExit, copy) then
             table.insert(copy, gardenExit)
@@ -1163,9 +1163,9 @@ function GetWeaponDisplayConditions(name)
     if not CurrentRun or not CurrentRun.Hero or not CurrentRun.Hero.Weapons then return "" end
     if CurrentRun.Hero.Weapons[name] ~= nil then
         if IsWeaponUnused(name) then
-            return " (Equipped, Dark Thirst)"
+            return " (" .. UIStrings.Equipped .. ", Dark Thirst)"
         else
-            return " (Equipped)"
+            return " (" .. UIStrings.Equipped .. ")"
         end
     else
         if IsWeaponUnused(name) then

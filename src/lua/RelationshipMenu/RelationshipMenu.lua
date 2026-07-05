@@ -154,14 +154,14 @@ function CreateRelationshipText(screen)
         if numHearts > 0 and maxHearts > 0 then
             requiredResourceAmount = GetNextGiftResourceQuantity(npcName)
             if requiredResourceAmount == 1 then
-                requiredResource = "nectar"
+                requiredResource = UIStrings.Nectar
                 if GiftData[npcName][numHearts + 1] and GiftData[npcName][numHearts + 1].RequiredResource == "SuperGiftPoints" then
-                    requiredResource = "ambrosia"
+                    requiredResource = UIStrings.Ambrosia
                 end
             else
-                requiredResource = requiredResourceAmount .. " nectar"
+                requiredResource = requiredResourceAmount .. " " .. UIStrings.Nectar
                 if GiftData[npcName][numHearts + 1] and GiftData[npcName][numHearts + 1].RequiredResource == "SuperGiftPoints" then
-                    requiredResource = requiredResourceAmount .. " ambrosia"
+                    requiredResource = requiredResourceAmount .. " " .. UIStrings.Ambrosia
                 end
             end
             completelyUnlocked = IsGiftBarCompletelyUnlocked( npcName )
@@ -175,7 +175,7 @@ function CreateRelationshipText(screen)
                 displayText = displayText .. "s"
             end
             if not completelyUnlocked and numHearts == lockedLevel - 1 then
-                displayText = displayText .. ", locked"
+                displayText = displayText .. ", " .. UIStrings.Locked
             end
             if completelyUnlocked then
                 if numHearts == maxHearts then

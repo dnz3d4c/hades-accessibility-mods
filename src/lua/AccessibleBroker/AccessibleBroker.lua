@@ -83,13 +83,13 @@ ModUtil.WrapBaseFunction("OpenMarketScreen", function(baseFunc)
 		["SuperLockKeys"] = "Titan Blood",
 	}
 	local nameToDisplayTextPlural = {
-		["MetaPoints"] = "Darkness",
-		["Gems"] = "Gemstones",
-		["LockKeys"] = "Chthonic Keys",
-		["GiftPoints"] = "Nectar",
-		["SuperGems"] = "Diamonds",
-		["SuperGiftPoints"] = "Ambrosia",
-		["SuperLockKeys"] = "Titan Blood",
+		["MetaPoints"] = UIStrings.Darkness,
+		["Gems"] = UIStrings.Gemstones,
+		["LockKeys"] = UIStrings.ChthonicKeys,
+		["GiftPoints"] = UIStrings.Nectar,
+		["SuperGems"] = UIStrings.Diamonds,
+		["SuperGiftPoints"] = UIStrings.Ambrosia,
+		["SuperLockKeys"] = UIStrings.TitanBlood,
 	}
 
 	local firstUseable = false
