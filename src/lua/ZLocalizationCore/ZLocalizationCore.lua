@@ -363,6 +363,28 @@ function _ApplyLanguageData(langData)
     end
 end
 
+-- Protect our tables from the game's save/load system.
+-- Hades serializes every _G global NOT listed in SaveIgnores into the save and
+-- restores it on load. Our localizable tables (NPCDisplayNames, UIStrings, ...)
+-- are plain globals — our mods are injected by C++ and never go through ModUtil's
+-- mod-registration path that would SaveIgnore them — so loading a profile
+-- restored them to their saved (English) values, silently reverting the applied
+-- language overlay. Register them (and the language-state globals) so save/load
+-- leaves them alone and the overlay survives. Same pattern ModUtil uses for its
+-- own globals (ModUtil.Main.lua setSaveIgnore).
+local function _SaveIgnore(key)
+    if SaveIgnores then
+        SaveIgnores[key] = true
+    elseif GlobalSaveWhitelist then
+        GlobalSaveWhitelist[key] = false
+    end
+end
+for _, name in ipairs(_LocalizableTables) do
+    _SaveIgnore(name)
+end
+_SaveIgnore("_EnglishBackup")
+_SaveIgnore("_CurrentLanguage")
+
 -- Default language
 if not _CurrentLanguage then
     _CurrentLanguage = "en"

@@ -654,23 +654,6 @@ static void TryLoadLanguageStateInner(lua_State* L, const char* code)
     }
 }
 
-// After each language (re)application, the overlay is re-asserted on every poll
-// for this many polls (~15s at the 750ms poll rate). The game's save-load script
-// re-execution silently reverts our overlaid tables — partially and at an
-// unpredictable time — WITHOUT a Lua state reset, so there is no reliable single
-// signal to detect it. Instead we simply overwrite it for a bounded settle
-// window: the revert is a one-time load-time burst, so re-applying after it
-// settles fixes the tables (and re-application is idempotent). Armed by
-// LoadLanguageState (startup/reset) and by a live language change.
-static const int kReapplySettlePolls = 20;
-static int       s_reapplyBudget      = 0;
-
-static void ArmLanguageSettleWindow()
-{
-    // Only non-English needs an overlay; English is the baseline.
-    s_reapplyBudget = (s_currentLangIndex != 0) ? kReapplySettlePolls : 0;
-}
-
 void LoadLanguageState(lua_State* L)
 {
     // Determine language code (C++ objects outside __try — avoids C2712)
@@ -702,10 +685,6 @@ void LoadLanguageState(lua_State* L)
 
     // Call SEH-protected inner function (no C++ objects)
     TryLoadLanguageStateInner(L, code);
-
-    // Re-assert the overlay for a settle window: the game's save-load re-execution
-    // reverts our tables shortly after this initial apply (see ReapplyLanguageIfChanged).
-    ArmLanguageSettleWindow();
 }
 
 const char* GetCurrentLanguage()
@@ -764,10 +743,13 @@ static bool TryReapplyLanguage(lua_State* L, int newIdx)
     }
 }
 
-// Keep the applied language in effect. Handles a live in-game language change
-// (Settings > Language), which triggers no Lua state reset, AND re-asserts the
-// overlay during the post-load settle window to overwrite the save-load revert.
-// Polled at a low rate from the game-thread callback.
+// Detect a live in-game language change (Settings > Language) and re-apply the
+// overlay + subtitle data. LoadLanguageState only runs at startup and on Lua
+// state reset; switching language mid-session without a reset would otherwise
+// leave the overlay/subtitles stuck on the previous language. (The save-load
+// revert that used to require a re-apply window is now prevented at the source
+// by registering our tables in SaveIgnores — see ZLocalizationCore.) Polled at a
+// low rate from the game-thread callback; no-op when unchanged.
 void ReapplyLanguageIfChanged(lua_State* L)
 {
     // A manual language.flag override pins the language — don't auto-switch.
@@ -780,22 +762,10 @@ void ReapplyLanguageIfChanged(lua_State* L)
     // FindLangIndex returns 0 both for "en" and for an unknown code; ignore an
     // unrecognized code so we don't wrongly snap to English.
     if (_stricmp(s_supportedLanguages[idx].code, detected.c_str()) != 0) return;
+    if (idx == s_currentLangIndex) return;   // no change
 
-    if (idx != s_currentLangIndex) {
-        // Live language change: apply the new overlay + subtitles, then re-assert
-        // it through the settle window (the switch also re-runs game scripts).
-        if (TryReapplyLanguage(L, idx)) {
-            LoadSubtitleData(L);   // reload subtitles/{lang}.lua (has its own SEH guard)
-            ArmLanguageSettleWindow();
-        }
-        return;
-    }
-
-    // Same language: re-assert the overlay for the bounded settle window to
-    // overwrite the save-load revert. English has no overlay, so nothing to do.
-    if (s_reapplyBudget > 0 && strcmp(s_supportedLanguages[idx].code, "en") != 0) {
-        TryReapplyLanguage(L, idx);
-        --s_reapplyBudget;
+    if (TryReapplyLanguage(L, idx)) {
+        LoadSubtitleData(L);   // reload subtitles/{lang}.lua (has its own SEH guard)
     }
 }
 
