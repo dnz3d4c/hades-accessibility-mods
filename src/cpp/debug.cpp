@@ -698,10 +698,22 @@ const char* GetCurrentLanguage()
 // re-backing-up here would snapshot the currently-overlaid (e.g. Korean) values
 // as "English". Instead it restores the original English baseline and overlays
 // the new language on top.
-static void TryReapplyLanguage(lua_State* L, int newIdx)
+static bool TryReapplyLanguage(lua_State* L, int newIdx)
 {
     int savedTop = lua.gettop(L);
     __try {
+        // The localization core (ZLocalizationCore) must be loaded — its
+        // _ApplyLanguageData/_RestoreEnglish drive the overlay. The pcallk hook
+        // re-enters this callback DURING mod loading (LoadAll) and in the brief
+        // window of a Lua state reset, when those globals don't exist yet.
+        // Applying then would fail mid-overlay and corrupt the pending startup
+        // load. Bail without touching s_currentLangIndex so the startup/reload
+        // path applies the language cleanly.
+        lua.getglobal(L, "_ApplyLanguageData");
+        int coreType = lua.type(L, -1);
+        lua_pop(L, 1);
+        if (coreType != LUA_TFUNCTION && coreType != LUA_TTABLE) return false;
+
         const char* code = s_supportedLanguages[newIdx].code;
         s_currentLangIndex = newIdx;
 
@@ -723,9 +735,11 @@ static void TryReapplyLanguage(lua_State* L, int newIdx)
             LoadLanguageFile(L, code);
         }
         Log::Info("[LANGUAGE] Re-applied language: %s", code);
+        return true;
     } __except(EXCEPTION_EXECUTE_HANDLER) {
         Log::Warn("[LANGUAGE] ReapplyLanguage crashed: 0x%08X", GetExceptionCode());
         lua.settop(L, savedTop);
+        return false;
     }
 }
 
@@ -748,8 +762,11 @@ void ReapplyLanguageIfChanged(lua_State* L)
     if (_stricmp(s_supportedLanguages[idx].code, detected.c_str()) != 0) return;
     if (idx == s_currentLangIndex) return;   // no change
 
-    TryReapplyLanguage(L, idx);
-    LoadSubtitleData(L);   // reload subtitles/{lang}.lua (has its own SEH guard)
+    // Only reload subtitles if the overlay actually applied (localization core
+    // was ready). Otherwise leave all state untouched for the startup/reload path.
+    if (TryReapplyLanguage(L, idx)) {
+        LoadSubtitleData(L);   // reload subtitles/{lang}.lua (has its own SEH guard)
+    }
 }
 
 // Inner SEH-protected subtitle chunk loader (no C++ objects — avoids C2712)
